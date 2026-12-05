@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}Issue & Return - IIPPT Library Management{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Issue & Return Books</h3>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <strong>Issue a Book</strong>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('issued_books') }}" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Book</label>
+                <select name="book_id" class="form-select" required>
+                    <option value="">-- Select Available Book --</option>
+                    {% for book in available_books %}
+                        <option value="{{ book.book_id }}">
+                            {{ book.title }} ({{ book.available_copies }} left)
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Roll No. / Student ID</label>
+                <input type="text" name="student_id" class="form-control" placeholder="e.g., IIPPT2026045" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Student Name</label>
+                <input type="text" name="member_name" class="form-control" placeholder="Full Name" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Department</label>
+                <select name="department" class="form-select" required>
+                    <option value="">-- Select Department --</option>
+                    <option value="BCA">BCA</option>
+                    <option value="BBA">BBA</option>
+                    <option value="BCom">BCom</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Semester</label>
+                <select name="semester" class="form-select" required>
+                    <option value="">-- Select Semester --</option>
+                    <option value="1st">1st</option>
+                    <option value="2nd">2nd</option>
+                    <option value="3rd">3rd</option>
+                    <option value="4th">4th</option>
+                    <option value="5th">5th</option>
+                    <option value="6th">6th</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Section</label>
+                <input type="text" name="section" class="form-control" placeholder="e.g., A" maxlength="10" required>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Issue Book</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-dark text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <strong>Currently Issued Books</strong>
+        <input type="text" id="issueSearch" class="form-control form-control-sm w-auto" placeholder="Search name, ID, dept, book...">
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle" id="issuedTable">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Student</th>
+                    <th>Dept / Sem / Sec</th>
+                    <th>Issued</th>
+                    <th>Due</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in active_issues %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ item.title }}</div>
+                        <small class="text-muted">ISBN: {{ item.isbn }}</small>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ item.member_name }}</div>
+                        <small class="text-muted">ID: {{ item.student_id }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary">{{ item.department }}</span>
+                        <span class="badge bg-info text-dark">Sem {{ item.semester }}</span>
+                        <span class="badge bg-light text-dark border">Sec {{ item.section }}</span>
+                    </td>
+                    <td>{{ item.issue_date }}</td>
+                    <td>{{ item.due_date }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('return_book', issue_id=item.issue_id) }}">
+                            <button type="submit" class="btn btn-sm btn-success">Return</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No books currently issued.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.getElementById("issueSearch").addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    const rows = document.querySelectorAll("#issuedTable tbody tr");
+
+    rows.forEach((row) => {
+        if (row.querySelector("td[colspan]")) return;
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(query) ? "" : "none";
+    });
+});
+</script>
+{% endblock %}

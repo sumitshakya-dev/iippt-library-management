@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IIPPT Library Management{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='college_logo.jpg') }}"
+                     alt="IIPPT Logo"
+                     class="brand-logo rounded bg-white p-1">
+                <span class="d-flex flex-column lh-1">
+                    <span>IIPPT Library Management</span>
+                    <small class="brand-subtitle">Library System</small>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    {% if session.get("logged_in") %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('index') }}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('books') }}">Books</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('issued_books') }}">Issue / Return</a>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" id="copyUrlBtn" class="btn btn-sm btn-outline-light ms-lg-2 my-1 my-lg-0" onclick="copySiteUrl()">
+                                Copy URL
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-warning" href="{{ url_for('logout') }}">Logout</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function copySiteUrl() {
+        const url = window.location.href;
+        const btn = document.getElementById("copyUrlBtn");
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(url)
+                .then(() => showCopied(btn))
+                .catch(() => fallbackCopy(url, btn));
+        } else {
+            fallbackCopy(url, btn);
+        }
+    }
+
+    function fallbackCopy(text, btn) {
+        const input = document.createElement("input");
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        document.body.removeChild(input);
+        showCopied(btn);
+    }
+
+    function showCopied(btn) {
+        const original = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => {
+            btn.textContent = original;
+        }, 1500);
+    }
+    </script>
+</body>
+</html>

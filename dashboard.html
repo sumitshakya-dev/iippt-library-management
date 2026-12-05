@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Library System{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Dashboard</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h6>Available Copies</h6>
+                <h2>{{ total_books }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h6>Active Borrowers</h6>
+                <h2>{{ total_members }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-dark bg-warning">
+            <div class="card-body">
+                <h6>Currently Issued</h6>
+                <h2>{{ issued_books }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h6>Overdue Books</h6>
+                <h2>{{ overdue_books }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-bold">Recent Issue / Return Transactions</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Issue ID</th>
+                    <th>Book Title</th>
+                    <th>Member Name</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in recent_issues %}
+                <tr>
+                    <td>#{{ row.issue_id }}</td>
+                    <td>{{ row.title }}</td>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.issue_date }}</td>
+                    <td>{{ row.due_date }}</td>
+                    <td>
+                        {% if row.status == 'Returned' %}
+                            <span class="badge bg-success">Returned</span>
+                        {% elif row.due_date < today %}
+                            <span class="badge bg-danger">Overdue</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Issued</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-3 text-muted">No transactions recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
